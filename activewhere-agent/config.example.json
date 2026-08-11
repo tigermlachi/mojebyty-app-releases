@@ -8,5 +8,15 @@
   "effort": "high",
   "confirmWrites": true,
   "maxAutopilotSteps": 25,
-  "stepTimeoutMs": 15000
+  "stepTimeoutMs": 15000,
+
+  "mail": {
+    "povolene": false,
+    "klientId": "",
+    "tenant": "organizations",
+    "kontrolaSekundy": 180,
+    "maxNaDavku": 5,
+    "stylZoOdoslanych": 25,
+    "ignorovatOd": ["noreply", "no-reply", "donotreply", "mailer-daemon", "newsletter"]
+  }
 }

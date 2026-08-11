@@ -54,4 +54,6 @@ export type PlanKuSchvaleniu = {
   id: number;
   sprava: Sprava;
   plan: Plan;
+  /** Z Outlooku sa dá po vykonaní založiť koncept odpovede, z ručného vloženia nie. */
+  zdroj: "rucne" | "outlook";
 };

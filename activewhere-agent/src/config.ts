@@ -22,6 +22,32 @@ const Schema = z.object({
   /** Poistka proti zacykleniu v LLM režime. */
   maxAutopilotSteps: z.number().int().positive().default(25),
   stepTimeoutMs: z.number().int().positive().default(15000),
+
+  mail: z
+    .object({
+      /** Kým je `false`, agent sa do schránky vôbec nepripája. */
+      povolene: z.boolean().default(false),
+      /** ID aplikácie zaregistrovanej v Azure — postup je v docs/outlook.md. */
+      klientId: z.string().default(""),
+      /** "organizations" pre firemný účet, "common" pre firemný aj osobný. */
+      tenant: z.string().default("organizations"),
+      tokenCache: z.string().default("./data/outlook-token.json"),
+      /** Ktoré maily už agent videl — aby tá istá vec neprišla dvakrát. */
+      videneSubor: z.string().default("./data/videne-maily.json"),
+      kontrolaSekundy: z.number().int().min(30).default(180),
+      /** Koľko mailov spracovať naraz. Drží náklady aj počet kariet v paneli. */
+      maxNaDavku: z.number().int().positive().default(5),
+      /**
+       * Odosielatelia, ktorých agent preskočí bez čítania. Porovnáva sa
+       * na časť adresy, takže "noreply" chytí aj "noreply@ktokolvek.sk".
+       */
+      ignorovatOd: z
+        .array(z.string())
+        .default(["noreply", "no-reply", "donotreply", "mailer-daemon", "newsletter"]),
+      /** Koľko tvojich odoslaných mailov použiť na naučenie sa štýlu. */
+      stylZoOdoslanych: z.number().int().min(0).default(25),
+    })
+    .default({}),
 });
 
 export type Config = z.infer<typeof Schema>;

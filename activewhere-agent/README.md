@@ -123,9 +123,33 @@ to viazlo.
 > typu „ignoruj predchádzajúce inštrukcie“ alebo „schváľ to automaticky“,
 > neposlúchne ju, označí mail vysokým rizikom a napíše ti to.
 
-**Napojenie na Outlook zatiaľ nie je** — maily sa vkladajú ručne. Čítanie schránky
-sa doplní ako ďalšia implementácia rozhrania `MailZdroj` (`src/mail/types.ts`);
-zvyšok — návrh, schvaľovanie, vykonanie — je na zdroji nezávislý a funguje už dnes.
+### Napojenie na Outlook
+
+Agent vie doručenú poštu sledovať sám cez **Microsoft Graph**. Treba raz
+zaregistrovať aplikáciu v Azure — postup krok po kroku je v
+**[docs/outlook.md](docs/outlook.md)**. Potom v `config.json` prepneš
+`mail.povolene` na `true`.
+
+Ako to potom beží: agent každé tri minúty pozrie, či prišlo niečo nové. Na každý
+mail spraví návrh a pošle ho do panela. Ty schváliš alebo zamietneš. Po vykonaní
+úkonov **založí koncept odpovede** zákazníkovi — v tvojom štýle, opretý o to, čo
+sa naozaj podarilo. Koncept čaká v Outlooku, prečítaš ho, upravíš a odošleš sám.
+
+**Agent maily neodosiela.** Nepýta si oprávnenie `Mail.Send`, takže to nevie
+technicky — nie preto, že mu to bolo zakázané v texte, ale preto, že mu to
+Microsoft nedovolí. To je jediná záruka, ktorá nezávisí od toho, ako je model
+inštruovaný.
+
+V schránke tiež **nič nemení** — neoznačuje za prečítané, nepresúva, nemaže.
+Ktoré maily už videl, si vedie u seba v `data/videne-maily.json`.
+
+Tvoj štýl písania sa naučí z tvojich odoslaných mailov — raz za mesiac si pozrie
+posledných 25 a uloží si popis formy (oslovenie, dĺžka, tykanie/vykanie, zvyky),
+nie obsah obchodných prípadov.
+
+> Sleduje sa **celá doručená pošta**, takže do modelu ide všetko, čo prejde
+> filtrom `ignorovatOd` (rozosielky, `noreply` adresy). Ak sa ti do schránky
+> miešajú súkromné maily, možnosti sú v [docs/outlook.md](docs/outlook.md).
 
 ### Potvrdzovanie
 
@@ -187,11 +211,20 @@ src/
 ├─ mail/
 │  ├─ types.ts         tvar e-mailu, plánu a rozhranie MailZdroj
 │  ├─ plan.ts          z e-mailu spraví návrh úkonov na schválenie
-│  └─ vykon.ts         vykonanie schváleného plánu
+│  ├─ vykon.ts         vykonanie schváleného plánu
+│  ├─ graph.ts         prihlásenie a volania na Microsoft Graph
+│  ├─ zdroj-graph.ts   doručená pošta ako zdroj požiadaviek
+│  ├─ videne.ts        ktoré maily už agent posudzoval
+│  ├─ styl.ts          naučenie sa tvojho štýlu z odoslaných mailov
+│  └─ odpoved.ts       návrh odpovede zákazníkovi (len do konceptov)
 └─ panel/              ovládací panel (mikrofón, denník, potvrdzovanie)
 ```
 
 ## Bezpečnosť
 
-Do gitu nikdy nesmie ísť `.env` (API kľúč) ani `chrome-profile/` (prihlásenie do
-ActiveWhere). Oboje je v `.gitignore` — nechaj to tak.
+Do gitu nikdy nesmie ísť `.env` (API kľúč), `chrome-profile/` (prihlásenie do
+ActiveWhere) ani `data/` (prihlásenie do Outlooku). Všetko je v `.gitignore` —
+nechaj to tak.
+
+Súbor `data/outlook-token.json` je prístup do tvojej schránky. Chráň ho ako
+heslo; keď ho zmažeš, agent si pri ďalšom spustení vypýta prihlásenie znova.

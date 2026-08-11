@@ -89,6 +89,10 @@ export async function navrhniPlan(
 
   const surovy = await struktura<unknown>({
     cfg,
+    // Triedenie mailov beží na každý prichádzajúci mail — najviac volaní zo
+    // všetkých. Nič sa tu nezapisuje do ActiveWhere, len vzniká návrh na
+    // schválenie, takže lacný model stačí.
+    model: cfg.modelRychly,
     system: SYSTEM,
     maxTokens: 6000,
     schema: SCHEMA as unknown as Record<string, unknown>,

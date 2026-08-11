@@ -70,6 +70,9 @@ export async function rozhodni(
 
   return struktura<Rozhodnutie>({
     cfg,
+    // Rozpoznanie príkazu je jednoduché triedenie a beží pri každej vete —
+    // lacný model, žiadny zásah do ActiveWhere sa tu nerobí.
+    model: cfg.modelRychly,
     system: SYSTEM,
     maxTokens: 2000,
     schema: SCHEMA as unknown as Record<string, unknown>,

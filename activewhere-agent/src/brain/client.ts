@@ -9,6 +9,15 @@ export function claude(): Anthropic {
 }
 
 /**
+ * Haiku je staršia generácia než Opus a Sonnet 5 — nepozná adaptívne
+ * premýšľanie ani parameter "effort" (pri poslaní by vrátil chybu). Pre lacný
+ * model preto tieto dve polia radšej vôbec neposielame.
+ */
+function jeHaiku(model: string): boolean {
+  return model.includes("haiku");
+}
+
+/**
  * Jedno zavolanie modelu, ktoré musí vrátiť JSON v danom tvare.
  *
  * Používa štruktúrovaný výstup, takže odpoveď netreba lúskať z textu ani
@@ -16,18 +25,23 @@ export function claude(): Anthropic {
  */
 export async function struktura<T>(opts: {
   cfg: Config;
+  /** Iný model než predvolený z config.json — napr. lacnejší na triedenie. */
+  model?: string;
   system: string;
   sprava: string;
   schema: Record<string, unknown>;
   maxTokens?: number;
 }): Promise<T> {
+  const model = opts.model ?? opts.cfg.model;
+  const lacny = jeHaiku(model);
+
   const odpoved = await claude().messages.create({
-    model: opts.cfg.model,
+    model,
     max_tokens: opts.maxTokens ?? 4000,
     system: opts.system,
-    thinking: { type: "adaptive" },
+    ...(lacny ? {} : { thinking: { type: "adaptive" } }),
     output_config: {
-      effort: opts.cfg.effort,
+      ...(lacny ? {} : { effort: opts.cfg.effort }),
       format: { type: "json_schema", schema: opts.schema },
     },
     messages: [{ role: "user", content: opts.sprava }],

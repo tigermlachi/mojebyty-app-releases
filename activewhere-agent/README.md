@@ -64,8 +64,27 @@ zapamätá a nabudúce to už netreba.
 |---|---|
 | `crmUrl` | adresa, na ktorej máš ActiveWhere |
 | `confirmWrites` | `true` = pýta sa pred každým krokom, ktorý niečo zapisuje |
-| `effort` | koľko premýšľania — `low` je lacnejšie, `high` spoľahlivejšie |
+| `model` | hlavný model — samostatný režim v prehliadači, kde záleží na spoľahlivosti |
+| `modelRychly` | lacný model na rozpoznanie príkazu a triedenie mailov — beží najčastejšie |
+| `effort` | koľko premýšľania hlavného modelu — `low` je lacnejšie, `high` spoľahlivejšie |
 | `maxAutopilotSteps` | strop krokov v samostatnom režime, poistka proti zacykleniu |
+
+### Dva modely namiesto jedného
+
+Nie každé volanie modelu má rovnakú váhu. Rozpoznanie, čo si povedal, a triedenie
+mailov sa deje pri **každej vete a každom maili** — nič sa tam nezapisuje do
+ActiveWhere, len sa rozhoduje, čo urobiť ďalej. Na to stačí `modelRychly`
+(predvolene `claude-haiku-4-5`) a je to väčšina volaní.
+
+Skutočné klikanie v ActiveWhere v samostatnom režime — tam, kde záleží na
+spoľahlivosti a kde sa reálne niečo zapisuje — beží na `model` (predvolene
+`claude-opus-5`). Naučené postupy (`skills/*.yaml`) nepotrebujú model vôbec,
+tie sa len prehrávajú.
+
+Ostatné, menej časté volania (samoopravu prvkov pri zmene vzhľadu, pomenovanie
+nového postupu, naučenie sa tvojho štýlu písania) som zámerne nechal na
+hlavnom modeli — buď sú zriedkavé, takže cena nehrá rolu, alebo sa ich výsledok
+ukladá natrvalo (oprava postupu, tvoj profil štýlu), kde sa kvalita oplatí.
 
 ---
 

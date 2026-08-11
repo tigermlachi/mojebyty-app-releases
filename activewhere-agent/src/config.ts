@@ -15,7 +15,15 @@ const Schema = z.object({
   /** "chrome" = skutočný Google Chrome (potrebný pre rozpoznávanie reči). */
   chromeChannel: z.string().default("chrome"),
   locale: z.string().default("sk-SK"),
+  /** Hlavný model — samostatný režim v prehliadači, kde záleží na spoľahlivosti. */
   model: z.string().default("claude-opus-5"),
+  /**
+   * Lacný model na vysokoobjemové, jednoduché rozhodovanie: rozpoznanie
+   * príkazu a triedenie mailov. Toto beží pri každej vete aj pri každom
+   * mail, tak sa oplatí tu šetriť — bez straty na zápisoch do CRM, tie
+   * naďalej rieši `model`.
+   */
+  modelRychly: z.string().default("claude-haiku-4-5"),
   effort: z.enum(["low", "medium", "high", "xhigh", "max"]).default("high"),
   /** Pýtať sa pred krokom, ktorý niečo zapisuje alebo odosiela. */
   confirmWrites: z.boolean().default(true),

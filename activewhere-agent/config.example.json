@@ -1,5 +1,5 @@
 {
-  "crmUrl": "https://app.activewhere.com",
+  "crmUrl": "https://aw.aquapro.sk/Activewhere/login",
   "port": 4300,
   "userDataDir": "./chrome-profile",
   "chromeChannel": "chrome",

@@ -7,6 +7,9 @@ import { spustiPostup } from "./skills/runner.js";
 import { rozhodni } from "./brain/router.js";
 import { samostatne } from "./brain/autopilot.js";
 import { zovseobecni } from "./brain/generalize.js";
+import { navrhniPlan } from "./mail/plan.js";
+import { vykonajPlan } from "./mail/vykon.js";
+import { Sprava, type PlanKuSchvaleniu } from "./mail/types.js";
 import type { Skill } from "./skills/types.js";
 import { chyba, hotovo, info } from "./log.js";
 
@@ -20,6 +23,9 @@ let pracuje = false;
 let zrusene = false;
 /** Postup čakajúci na tvoje schválenie, kým sa uloží na disk. */
 let navrh: Skill | null = null;
+/** Návrhy úkonov z mailov, ktoré čakajú na schválenie. */
+const plany = new Map<number, PlanKuSchvaleniu>();
+let dalsiePlanId = 1;
 
 store.load();
 await panel.start();
@@ -101,9 +107,112 @@ async function obsluz(msg: ZPanela): Promise<void> {
       await spracujVetu(msg.text);
       return;
 
+    case "mail":
+      await spracujMail(msg);
+      return;
+
+    case "plan-rozhodnutie":
+      await rozhodniOPlane(msg.id, msg.schvalene);
+      return;
+
     case "odpoved":
       // Odpovede na otázky rieši priamo Panel.
       return;
+  }
+}
+
+/**
+ * Z e-mailu spraví návrh úkonov a pošle ho na schválenie.
+ *
+ * Samotné čítanie mailu nič v ActiveWhere nemení — agent len číta a navrhuje.
+ * Vykoná sa až to, čo v paneli schváliš.
+ */
+async function spracujMail(vstup: { od: string; predmet: string; telo: string }): Promise<void> {
+  if (pracuje) {
+    povedz("Ešte pracujem. Mail mi pošli o chvíľu znova.");
+    return;
+  }
+  pracuje = true;
+  stav();
+  try {
+    const sprava = Sprava.parse({
+      id: `rucne-${Date.now()}`,
+      od: vstup.od || "neznamy@odosielatel",
+      predmet: vstup.predmet || "(bez predmetu)",
+      telo: vstup.telo,
+    });
+
+    info(`Čítam mail od ${sprava.od}: „${sprava.predmet}“`);
+    const plan = await navrhniPlan(cfg, sprava, store.all());
+
+    const id = dalsiePlanId++;
+    plany.set(id, { id, sprava, plan });
+
+    panel.posli({
+      t: "plan",
+      id,
+      od: sprava.od,
+      predmet: sprava.predmet,
+      suhrn: plan.suhrn,
+      zamery: plan.zamery.map((z) => ({ popis: z.popis, postup: z.postup })),
+      chybaUdaj: plan.chybaUdaj,
+      riziko: plan.riziko,
+      odporucanie: plan.odporucanie,
+      dovod: plan.dovod,
+    });
+
+    if (plan.odporucanie === "ignorovat") {
+      povedz(`Mail od ${sprava.od}: ${plan.suhrn} Nič si nepýta, takže nenavrhujem nič.`);
+    } else if (plan.zamery.length === 0) {
+      povedz(`Mail od ${sprava.od}: ${plan.suhrn} Konkrétny úkon z toho neviem poskladať.`);
+    } else {
+      povedz(
+        `Mám návrh k mailu „${sprava.predmet}“: ${plan.zamery.length} úkonov, riziko ${plan.riziko}. ` +
+          `Pozri si ho v paneli a schváľ.`,
+      );
+    }
+  } finally {
+    pracuje = false;
+    stav();
+  }
+}
+
+async function rozhodniOPlane(id: number, schvalene: boolean): Promise<void> {
+  const polozka = plany.get(id);
+  if (!polozka) return;
+  plany.delete(id);
+
+  if (!schvalene) {
+    info(`Plán k mailu „${polozka.sprava.predmet}“ si zamietol.`);
+    povedz("Dobre, nerobím nič.");
+    return;
+  }
+  if (!relacia) return;
+  if (pracuje) {
+    povedz("Ešte pracujem na predošlom, schválený plán skús o chvíľu znova.");
+    return;
+  }
+
+  pracuje = true;
+  zrusene = false;
+  stav();
+  try {
+    const vysledok = await vykonajPlan({
+      cfg,
+      page: relacia.crm,
+      store,
+      polozka,
+      potvrd,
+    });
+    for (const riadok of vysledok.riadky) info(riadok);
+    povedz(
+      vysledok.hotove === vysledok.celkom
+        ? `Hotovo — spravil som všetkých ${vysledok.celkom} úkonov.`
+        : `Spravil som ${vysledok.hotove} z ${vysledok.celkom}. Zvyšok nie, podrobnosti sú v denníku.`,
+    );
+  } finally {
+    pracuje = false;
+    stav();
   }
 }
 

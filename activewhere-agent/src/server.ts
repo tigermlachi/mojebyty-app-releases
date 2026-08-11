@@ -14,7 +14,20 @@ export type DoPanela =
   | { t: "otazka"; id: number; otazka: string; detail: string }
   | { t: "stav"; nahrava: boolean; pracuje: boolean }
   | { t: "postupy"; polozky: { name: string; popis: string }[] }
-  | { t: "navrh"; nazov: string; popis: string; krokov: number; params: string[] };
+  | { t: "navrh"; nazov: string; popis: string; krokov: number; params: string[] }
+  | {
+      /** Návrh úkonov z e-mailu, čaká na schválenie. */
+      t: "plan";
+      id: number;
+      od: string;
+      predmet: string;
+      suhrn: string;
+      zamery: { popis: string; postup: string | null }[];
+      chybaUdaj: string[];
+      riziko: "nizke" | "stredne" | "vysoke";
+      odporucanie: "vykonat" | "opytat_sa" | "ignorovat";
+      dovod: string;
+    };
 
 export type ZPanela =
   | { t: "veta"; text: string }
@@ -23,7 +36,9 @@ export type ZPanela =
   | { t: "koniec-nahravania" }
   | { t: "uloz-navrh"; ulozit: boolean }
   | { t: "stop" }
-  | { t: "postupy" };
+  | { t: "postupy" }
+  | { t: "mail"; od: string; predmet: string; telo: string }
+  | { t: "plan-rozhodnutie"; id: number; schvalene: boolean };
 
 const TYPY: Record<string, string> = {
   ".html": "text/html; charset=utf-8",

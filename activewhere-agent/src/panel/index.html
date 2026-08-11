@@ -4,6 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>ActiveWhere — hlasový agent</title>
+    <!-- Prázdna ikona: Chrome inak pýta /favicon.ico a plní denník 404-kami. -->
+    <link rel="icon" href="data:," />
     <link rel="stylesheet" href="panel.css" />
   </head>
   <body>
@@ -14,20 +16,27 @@
 
     <main>
       <section class="karta karta--ovladanie">
-        <button id="mic" class="mic" type="button" aria-pressed="false">
-          <span class="mic__ikona" aria-hidden="true">🎙</span>
-          <span class="mic__text">Podrž a hovor</span>
-        </button>
-        <p id="prepis" class="prepis" aria-live="polite"></p>
+        <h2>Zadanie</h2>
         <form id="pisanie" class="pisanie">
           <input
             id="text"
             type="text"
-            placeholder="…alebo napíš, čo mám spraviť"
+            placeholder="Napíš, čo mám spraviť…"
             autocomplete="off"
+            autofocus
           />
           <button type="submit">Pošli</button>
         </form>
+        <p class="napoveda napoveda--tesna">
+          Šípkami ↑ ↓ vytiahneš predošlé zadania.
+        </p>
+
+        <button id="mic" class="mic" type="button" aria-pressed="false">
+          <span class="mic__ikona" aria-hidden="true">🎙</span>
+          <span class="mic__text">…alebo podrž a hovor</span>
+        </button>
+        <p id="prepis" class="prepis" aria-live="polite"></p>
+
         <div class="riadok">
           <button id="stop" class="tlacidlo tlacidlo--tiche" type="button">Stop</button>
           <label class="prepinac">
@@ -35,6 +44,25 @@
             čítať odpovede nahlas
           </label>
         </div>
+      </section>
+
+      <section class="karta">
+        <h2>E-mail → ActiveWhere</h2>
+        <p class="napoveda">
+          Vlož e-mail s požiadavkou. Agent z neho spraví návrh úkonov a počká,
+          kým ho schváliš — sám nespraví nič.
+        </p>
+        <form id="mail" class="mail">
+          <div class="riadok">
+            <input id="mail-od" type="text" placeholder="Od koho" autocomplete="off" />
+            <input id="mail-predmet" type="text" placeholder="Predmet" autocomplete="off" />
+          </div>
+          <textarea id="mail-telo" rows="5" placeholder="Text e-mailu"></textarea>
+          <div class="riadok riadok--koniec">
+            <button class="tlacidlo" type="submit">Priprav návrh</button>
+          </div>
+        </form>
+        <div id="plany" class="plany"></div>
       </section>
 
       <section class="karta">

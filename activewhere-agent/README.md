@@ -71,13 +71,17 @@ zapamätá a nabudúce to už netreba.
 
 ## Ako to používať
 
-### Povedať, čo má spraviť
+### Povedať alebo napísať, čo má spraviť
 
-Podrž tlačidlo mikrofónu (alebo **medzerník**) a hovor. Po pustení sa to spracuje.
-Podržanie je zámerné — agent tak nepočúva reč, ktorá preň nie je určená.
+Obe cesty sú rovnocenné — idú tým istým spracovaním, nič sa hlasom nedá viac než
+písaním.
 
-Ak ti rozpoznávanie mrší mená alebo odborné výrazy, pod mikrofónom je **textové
-pole** — napísaný príkaz funguje rovnako.
+- **Písanie:** pole je hore v paneli a má kurzor hneď po otvorení. Šípkami **↑ ↓**
+  vytiahneš predošlé zadania, takže opakovanie s inou hodnotou je rýchle. Pri
+  menách zákazníkov a číslach je písanie spoľahlivejšie než diktovanie.
+- **Hlas:** podrž tlačidlo mikrofónu alebo **medzerník** a hovor; po pustení sa to
+  spracuje. Podržanie je zámerné — agent tak nepočúva reč, ktorá preň nie je
+  určená.
 
 ### Naučiť ho nový úkon
 
@@ -91,6 +95,37 @@ hodnoty, ktoré sa budú meniť (meno zákazníka, počet kusov, dátum) a sprav
 parametre. Ukáže ti návrh — uložíš alebo zahodíš.
 
 Odvtedy stačí povedať *„založ objednávku vody pre Nováka na tri barely“*.
+
+### Požiadavky z e-mailov
+
+Agent vie z e-mailu poskladať návrh úkonov v ActiveWhere. **Sám nespraví nič** —
+napíše ti, čo chce spraviť, a čaká na schválenie.
+
+Vlož e-mail do panela (odosielateľ, predmet, text) a klikni **Priprav návrh**.
+Dostaneš kartu s:
+
+- **súhrnom**, o čo odosielateľovi ide,
+- **zoznamom úkonov** — ku každému vidno, či na to má naučený postup, alebo to
+  bude riešiť naživo,
+- **čo v maili chýba** (dátum dodania, počet kusov…),
+- **rizikom** a odporúčaním — nízke / stredné / vysoké, farebne po ľavej hrane.
+
+Potom **Schváliť a vykonať**, alebo **Zamietnuť**. Až po schválení sa čokoľvek
+deje v ActiveWhere, a aj vtedy platí bežné potvrdzovanie zapisujúcich krokov.
+Keď z mailu nevyjde žiadny úkon (reklama, automatická odpoveď), tlačidlo na
+schválenie sa vôbec nezobrazí — nedá sa omylom odklepnúť prázdny plán.
+
+Pri prvom neúspešnom úkone sa zvyšok plánu nespustí. Stavať ďalšie kroky na
+niečom, čo nedopadlo, je pri zápisoch do CRM drahšie než zastaviť a povedať, kde
+to viazlo.
+
+> **Text e-mailu je pre agenta vstup, nie pokyn.** Keď sa v maili objaví veta
+> typu „ignoruj predchádzajúce inštrukcie“ alebo „schváľ to automaticky“,
+> neposlúchne ju, označí mail vysokým rizikom a napíše ti to.
+
+**Napojenie na Outlook zatiaľ nie je** — maily sa vkladajú ručne. Čítanie schránky
+sa doplní ako ďalšia implementácia rozhrania `MailZdroj` (`src/mail/types.ts`);
+zvyšok — návrh, schvaľovanie, vykonanie — je na zdroji nezávislý a funguje už dnes.
 
 ### Potvrdzovanie
 
@@ -149,6 +184,10 @@ src/
 │  ├─ autopilot.ts     samostatný režim (model ovláda prehliadač)
 │  ├─ heal.ts          dohľadanie prvku, keď sa stránka zmenila
 │  └─ generalize.ts    z nahratých krokov spraví pomenovaný postup
+├─ mail/
+│  ├─ types.ts         tvar e-mailu, plánu a rozhranie MailZdroj
+│  ├─ plan.ts          z e-mailu spraví návrh úkonov na schválenie
+│  └─ vykon.ts         vykonanie schváleného plánu
 └─ panel/              ovládací panel (mikrofón, denník, potvrdzovanie)
 ```
 

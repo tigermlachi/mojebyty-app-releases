@@ -66,6 +66,9 @@ function prijmi(msg) {
     case "navrh":
       zobrazNavrh(msg);
       break;
+    case "plan":
+      zobrazPlan(msg);
+      break;
   }
 }
 
@@ -251,15 +254,144 @@ function zobrazNavrh(msg) {
   navrhBox.append(nadpis, popis, riadok);
 }
 
+// ── Návrh úkonov z e-mailu ───────────────────────────────────────────────────
+
+const RIZIKO_TEXT = { nizke: "nízke riziko", stredne: "stredné riziko", vysoke: "VYSOKÉ RIZIKO" };
+const ODPORUCANIE_TEXT = {
+  vykonat: "agent odporúča vykonať",
+  opytat_sa: "agent si nie je istý",
+  ignorovat: "agent odporúča nechať tak",
+};
+
+function zobrazPlan(msg) {
+  const karta = document.createElement("article");
+  karta.className = `plan plan--${msg.riziko}`;
+
+  const nadpis = document.createElement("h3");
+  nadpis.textContent = msg.predmet;
+
+  const odKoho = document.createElement("p");
+  odKoho.className = "napoveda napoveda--tesna";
+  odKoho.textContent = `od ${msg.od}`;
+
+  const stitky = document.createElement("p");
+  const riziko = document.createElement("span");
+  riziko.className = "stitok";
+  riziko.textContent = RIZIKO_TEXT[msg.riziko] ?? msg.riziko;
+  const odporucanie = document.createElement("span");
+  odporucanie.className = "stitok";
+  odporucanie.textContent = ODPORUCANIE_TEXT[msg.odporucanie] ?? msg.odporucanie;
+  stitky.append(riziko, odporucanie);
+
+  const suhrn = document.createElement("p");
+  suhrn.textContent = msg.suhrn;
+
+  karta.append(nadpis, odKoho, stitky, suhrn);
+
+  if (msg.zamery.length) {
+    const zoznam = document.createElement("ol");
+    for (const z of msg.zamery) {
+      const li = document.createElement("li");
+      li.textContent = z.popis;
+      const znacka = document.createElement("span");
+      znacka.className = "postup-znacka";
+      znacka.textContent = z.postup ? ` (naučený postup: ${z.postup})` : " (bez postupu — vyrieši sa naživo)";
+      li.append(znacka);
+      zoznam.append(li);
+    }
+    karta.append(zoznam);
+  }
+
+  if (msg.chybaUdaj.length) {
+    const chybajuce = document.createElement("p");
+    chybajuce.className = "chyba-udaj";
+    chybajuce.textContent = `V maili chýba: ${msg.chybaUdaj.join(", ")}`;
+    karta.append(chybajuce);
+  }
+
+  if (msg.dovod) {
+    const dovod = document.createElement("p");
+    dovod.className = "napoveda";
+    dovod.textContent = msg.dovod;
+    karta.append(dovod);
+  }
+
+  const riadok = document.createElement("div");
+  riadok.className = "riadok riadok--koniec";
+
+  const zamietni = document.createElement("button");
+  zamietni.className = "tlacidlo tlacidlo--tiche";
+  zamietni.textContent = "Zamietnuť";
+  zamietni.onclick = () => {
+    posli({ t: "plan-rozhodnutie", id: msg.id, schvalene: false });
+    karta.remove();
+  };
+  riadok.append(zamietni);
+
+  // Keď z mailu nevyšiel žiadny úkon, nie je čo schvaľovať — ostáva len
+  // zamietnutie, nech sa nedá omylom odklepnúť prázdny plán.
+  if (msg.zamery.length) {
+    const schval = document.createElement("button");
+    schval.className = "tlacidlo tlacidlo--hlavne";
+    schval.textContent = `Schváliť a vykonať (${msg.zamery.length})`;
+    schval.onclick = () => {
+      posli({ t: "plan-rozhodnutie", id: msg.id, schvalene: true });
+      karta.remove();
+    };
+    riadok.append(schval);
+  }
+
+  karta.append(riadok);
+  $("plany").prepend(karta);
+}
+
 // ── Ovládacie prvky ──────────────────────────────────────────────────────────
 
-$("pisanie").addEventListener("submit", (e) => {
+// Písané zadanie je rovnocenné s hlasom — ide tou istou cestou. Pri menách
+// zákazníkov a číslach býva spoľahlivejšie, tak nech sa dá pohodlne opakovať.
+const historia = [];
+let vHistorii = -1;
+
+const pisanie = $("pisanie");
+const textPole = $("text");
+
+pisanie.addEventListener("submit", (e) => {
   e.preventDefault();
-  const pole = $("text");
-  const text = pole.value.trim();
+  const text = textPole.value.trim();
   if (!text) return;
   posli({ t: "veta", text });
-  pole.value = "";
+  zapis("info", `› ${text}`);
+  if (historia[0] !== text) historia.unshift(text);
+  vHistorii = -1;
+  textPole.value = "";
+});
+
+textPole.addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+  if (historia.length === 0) return;
+  e.preventDefault();
+  vHistorii =
+    e.key === "ArrowUp"
+      ? Math.min(vHistorii + 1, historia.length - 1)
+      : Math.max(vHistorii - 1, -1);
+  textPole.value = vHistorii === -1 ? "" : historia[vHistorii];
+  textPole.setSelectionRange(textPole.value.length, textPole.value.length);
+});
+
+$("mail").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const telo = $("mail-telo").value.trim();
+  if (!telo) {
+    $("mail-telo").focus();
+    return;
+  }
+  posli({
+    t: "mail",
+    od: $("mail-od").value.trim(),
+    predmet: $("mail-predmet").value.trim(),
+    telo,
+  });
+  zapis("info", "› e-mail poslaný na posúdenie");
 });
 
 $("nahravanie").addEventListener("submit", (e) => {

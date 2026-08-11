@@ -1,0 +1,12 @@
+{
+  "crmUrl": "https://app.activewhere.com",
+  "port": 4300,
+  "userDataDir": "./chrome-profile",
+  "chromeChannel": "chrome",
+  "locale": "sk-SK",
+  "model": "claude-opus-5",
+  "effort": "high",
+  "confirmWrites": true,
+  "maxAutopilotSteps": 25,
+  "stepTimeoutMs": 15000
+}

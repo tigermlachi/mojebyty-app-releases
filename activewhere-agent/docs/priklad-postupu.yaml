@@ -1,0 +1,104 @@
+# Ukážka, ako vyzerá naučený postup. Nie je to funkčný postup pre tvoje
+# ActiveWhere — skutočné vzniknú nahrávaním a uložia sa do priečinka skills/.
+# Tento súbor je tu len na to, aby si vedel, čo v nich upravovať.
+
+name: Založiť objednávku vody
+popis: Vytvorí novú objednávku na zvoleného zákazníka a doplní počet barelov.
+
+# Vety, ktorými postup vyvoláš hlasom. Nemusia sedieť doslova — pomáhajú
+# agentovi rozhodnúť, že ide práve o tento postup.
+frazy:
+  - založ objednávku pre Nováka na tri barely
+  - nová objednávka vody
+  - objednaj barely zákazníkovi
+
+# Hodnoty, ktoré sa menia pri každom spustení. Agent ich vytiahne z tvojej
+# vety; keď v nej nie sú a sú povinné, doptá sa.
+params:
+  - name: zakaznik
+    popis: meno alebo číslo zákazníka
+    povinny: true
+  - name: pocet
+    popis: počet barelov
+    povinny: true
+
+steps:
+  # Každý prvok má viac ciest, ako sa k nemu dostať. Skúšajú sa zhora nadol,
+  # takže atribút data-testid má prednosť pred cestou cez CSS. Keď nezaberie
+  # ani jedna, agent prvok dohľadá podľa poľa `popis`.
+  - kind: click
+    popis: Kliknúť na Nová objednávka
+    zapisuje: false
+    target:
+      popis: Nová objednávka
+      tag: button
+      typ: ""
+      frame: null
+      candidates:
+        - kind: attr
+          attr: data-testid
+          value: order-new
+        - kind: role
+          role: button
+          name: Nová objednávka
+        - kind: text
+          value: Nová objednávka
+
+  - kind: fill
+    popis: Vyplniť Zákazník
+    zapisuje: false
+    value: "{{zakaznik}}"
+    target:
+      popis: Zákazník
+      tag: input
+      typ: text
+      frame: null
+      candidates:
+        - kind: label
+          value: Zákazník
+        - kind: attr
+          attr: name
+          value: customer
+
+  - kind: fill
+    popis: Vyplniť Počet
+    zapisuje: false
+    value: "{{pocet}}"
+    target:
+      popis: Počet
+      tag: input
+      typ: number
+      frame: null
+      candidates:
+        - kind: label
+          value: Počet
+
+  # `zapisuje: true` znamená, že sa agent pred týmto krokom opýta.
+  # Pri krokoch, ktoré sa nedajú vrátiť, to nechaj zapnuté.
+  - kind: click
+    popis: Kliknúť na Uložiť
+    zapisuje: true
+    target:
+      popis: Uložiť
+      tag: button
+      typ: submit
+      frame: null
+      candidates:
+        - kind: role
+          role: button
+          name: Uložiť
+
+  # Prečítané hodnoty sa dajú odložiť pod menom a agent ti ich prečíta nahlas.
+  - kind: read
+    popis: Prečítať číslo objednávky
+    zapisuje: false
+    ulozAko: cislo_objednavky
+    target:
+      popis: Číslo objednávky
+      tag: span
+      typ: ""
+      frame: null
+      candidates:
+        - kind: attr
+          attr: data-testid
+          value: order-number

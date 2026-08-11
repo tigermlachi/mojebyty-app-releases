@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="sk" data-aw-panel>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ActiveWhere — hlasový agent</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <header>
+      <h1>ActiveWhere — hlasový agent</h1>
+      <span id="spojenie" class="odznak odznak--zle">odpojené</span>
+    </header>
+
+    <main>
+      <section class="karta karta--ovladanie">
+        <button id="mic" class="mic" type="button" aria-pressed="false">
+          <span class="mic__ikona" aria-hidden="true">🎙</span>
+          <span class="mic__text">Podrž a hovor</span>
+        </button>
+        <p id="prepis" class="prepis" aria-live="polite"></p>
+        <form id="pisanie" class="pisanie">
+          <input
+            id="text"
+            type="text"
+            placeholder="…alebo napíš, čo mám spraviť"
+            autocomplete="off"
+          />
+          <button type="submit">Pošli</button>
+        </form>
+        <div class="riadok">
+          <button id="stop" class="tlacidlo tlacidlo--tiche" type="button">Stop</button>
+          <label class="prepinac">
+            <input id="hlas" type="checkbox" checked />
+            čítať odpovede nahlas
+          </label>
+        </div>
+      </section>
+
+      <section class="karta">
+        <h2>Učenie</h2>
+        <p class="napoveda">
+          Zapni nahrávanie, sprav úkon v ActiveWhere rukou a nahrávanie ukonči.
+          Agent z toho spraví postup, ktorý potom spustíš hlasom.
+        </p>
+        <form id="nahravanie" class="riadok">
+          <input id="nazov-postupu" type="text" placeholder="Čo ideš ukázať?" autocomplete="off" />
+          <button id="nahraj" class="tlacidlo" type="submit">Nahrávaj</button>
+          <button id="ukonci" class="tlacidlo tlacidlo--tiche" type="button" hidden>
+            Ukonči nahrávanie
+          </button>
+        </form>
+        <div id="navrh" class="navrh" hidden></div>
+      </section>
+
+      <section class="karta">
+        <div class="riadok riadok--medzi">
+          <h2>Naučené postupy</h2>
+          <button id="obnov" class="tlacidlo tlacidlo--tiche" type="button">Obnoviť</button>
+        </div>
+        <ul id="postupy" class="postupy"></ul>
+      </section>
+
+      <section class="karta karta--siroka">
+        <h2>Priebeh</h2>
+        <ol id="denník" class="dennik" aria-live="polite"></ol>
+      </section>
+    </main>
+
+    <div id="otazka" class="prekryv" hidden>
+      <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="otazka-text">
+        <h2 id="otazka-text"></h2>
+        <p id="otazka-detail" class="napoveda"></p>
+        <div class="riadok riadok--koniec">
+          <button id="nie" class="tlacidlo tlacidlo--tiche" type="button">Nie</button>
+          <button id="ano" class="tlacidlo tlacidlo--hlavne" type="button">Áno, sprav to</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="panel.js" type="module"></script>
+  </body>
+</html>
